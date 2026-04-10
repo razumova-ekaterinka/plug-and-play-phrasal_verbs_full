@@ -1,0 +1,2577 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Интерактивный тренажёр английских фразовых глаголов">
+    <title>Phrasal Verbs Master | Тренажёр Фразовых Глаголов</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --secondary: #ec4899;
+            --secondary-dark: #db2777;
+            --success: #10b981;
+            --success-light: #34d399;
+            --error: #ef4444;
+            --error-light: #f87171;
+            --warning: #f59e0b;
+            --warning-light: #fbbf24;
+            --info: #06b6d4;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 10px 40px rgba(0,0,0,0.1);
+            --shadow-hover: 0 20px 60px rgba(0,0,0,0.15);
+            --radius: 20px;
+            --radius-sm: 12px;
+        }
+
+        [data-theme="dark"] {
+            --bg-gradient: linear-gradient(135deg, #1e1e2e 0%, #2d2d44 100%);
+            --card-bg: #2d2d44;
+            --text: #f1f5f9;
+            --text-light: #94a3b8;
+            --border: #404060;
+            --shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
+        }
+        
+        body { 
+            background: var(--bg-gradient);
+            color: var(--text);
+            min-height: 100vh;
+            padding-bottom: 80px;
+            transition: all 0.3s ease;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-circle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .bg-circle:nth-child(1) { width: 300px; height: 300px; top: -100px; left: -100px; animation-delay: 0s; }
+        .bg-circle:nth-child(2) { width: 200px; height: 200px; top: 50%; right: -50px; animation-delay: -5s; }
+        .bg-circle:nth-child(3) { width: 150px; height: 150px; bottom: 100px; left: 20%; animation-delay: -10s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(180deg); }
+        }
+
+        /* Header */
+        header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            color: white;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 30px rgba(0,0,0,0.1);
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff 0%, #e0e7ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        header .subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-top: 8px;
+            font-weight: 400;
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: rgba(255,255,255,0.15);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 600;
+            font-size: 0.9rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn:hover { 
+            background: rgba(255,255,255,0.25);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .nav-btn.active { 
+            background: white; 
+            color: var(--primary);
+            box-shadow: 0 10px 40px rgba(255,255,255,0.3);
+            transform: translateY(-3px);
+        }
+
+        /* Settings Button */
+        .settings-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            z-index: 200;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .settings-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: rotate(90deg) scale(1.1);
+        }
+
+        /* Settings Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-hover);
+            animation: slideUp 0.3s ease;
+        }
+
+        .modal h2 {
+            color: var(--text);
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--border);
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--text);
+            transition: all 0.2s ease;
+        }
+
+        .modal-close:hover {
+            background: var(--error);
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-label {
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .setting-desc {
+            color: var(--text-light);
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+
+        /* Toggle Switch */
+        .toggle {
+            position: relative;
+            width: 60px;
+            height: 32px;
+        }
+
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--border);
+            border-radius: 32px;
+            transition: 0.3s;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 24px;
+            width: 24px;
+            left: 4px;
+            bottom: 4px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .toggle input:checked + .toggle-slider {
+            background: var(--primary);
+        }
+
+        .toggle input:checked + .toggle-slider:before {
+            transform: translateX(28px);
+        }
+
+        /* Select */
+        .setting-select {
+            padding: 10px 15px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            background: var(--card-bg);
+            color: var(--text);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .setting-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        /* Container */
+        .container { 
+            max-width: 750px; 
+            margin: 30px auto; 
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Sections */
+        .section { display: none; animation: fadeIn 0.4s ease; }
+        .section.active { display: block; }
+
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(20px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes celebrate {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1) rotate(5deg); }
+            100% { transform: scale(1); }
+        }
+
+        /* Game Card */
+        .game-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 35px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .game-card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding: 18px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(236, 72, 153, 0.1) 100%);
+            border-radius: var(--radius-sm);
+            flex-wrap: wrap;
+            gap: 12px;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 20px;
+        }
+
+        .stat-item.correct { color: var(--success); background: rgba(16, 185, 129, 0.15); }
+        .stat-item.wrong { color: var(--error); background: rgba(239, 68, 68, 0.15); }
+        .stat-item.streak { color: var(--warning); background: rgba(245, 158, 11, 0.15); }
+        .stat-item.timer { color: var(--info); background: rgba(6, 182, 212, 0.15); }
+
+        .stat-icon { font-size: 1.3rem; }
+
+        /* Timer */
+        .timer-container {
+            width: 100%;
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            margin-bottom: 25px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .timer-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success) 0%, var(--warning) 50%, var(--error) 100%);
+            width: 100%;
+            transition: width 0.5s linear;
+            border-radius: 4px;
+        }
+
+        .timer-bar.warning { animation: pulse 0.5s ease infinite; }
+
+        /* Progress */
+        .progress-container {
+            background: var(--border);
+            height: 6px;
+            border-radius: 3px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            width: 0%;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 3px;
+        }
+
+        /* Mode Badge */
+        .mode-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        /* Question */
+        .question-text { 
+            font-size: 1rem; 
+            font-weight: 700; 
+            margin-bottom: 15px; 
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .main-content {
+            font-size: 1.8rem;
+            color: var(--text);
+            margin-bottom: 15px;
+            font-weight: 700;
+            line-height: 1.4;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .example-text { 
+            font-size: 1.35rem; 
+            color: var(--text); 
+            line-height: 1.8;
+            margin-bottom: 15px; 
+            font-weight: 500;
+            padding: 25px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(236, 72, 153, 0.05) 100%);
+            border-radius: var(--radius-sm);
+            border-left: 4px solid var(--primary);
+        }
+
+        .translation-text {
+            font-size: 1.15rem;
+            color: var(--text-light);
+            margin-bottom: 25px;
+            font-style: italic;
+            padding: 18px;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(251, 191, 36, 0.1) 100%);
+            border-radius: var(--radius-sm);
+            border-left: 4px solid var(--warning);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .translation-text:hover {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(251, 191, 36, 0.2) 100%);
+            transform: translateX(5px);
+        }
+
+        .translation-text.hidden {
+            opacity: 0.5;
+            filter: blur(5px);
+            cursor: pointer;
+        }
+
+        .translation-text.hidden::after {
+            content: "👁️ Нажмите, чтобы показать перевод";
+            display: block;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            color: var(--warning);
+            font-style: normal;
+            font-weight: 600;
+        }
+
+        .gap {
+            color: var(--primary);
+            font-weight: 800;
+            margin: 0 5px;
+            white-space: nowrap;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hint-text {
+            font-size: 1rem;
+            color: var(--warning);
+            margin-bottom: 15px;
+            font-style: italic;
+            min-height: 24px;
+            padding: 12px;
+            background: rgba(245, 158, 11, 0.1);
+            border-radius: 10px;
+            display: none;
+            font-weight: 600;
+        }
+
+        .hint-text.show {
+            display: block;
+            animation: slideUp 0.3s ease;
+        }
+
+        /* Options */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 550px) { 
+            .options-grid { grid-template-columns: 1fr; }
+            .main-content { font-size: 1.4rem; }
+            .example-text { font-size: 1.1rem; padding: 18px; }
+            .game-card { padding: 25px; }
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid var(--border);
+            padding: 20px 18px;
+            border-radius: var(--radius-sm);
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+            color: var(--text);
+        }
+
+        .option-btn::before {
+            content: attr(data-key);
+            position: absolute;
+            top: 8px;
+            left: 12px;
+            font-size: 0.75rem;
+            color: var(--text-light);
+            font-weight: 700;
+            background: var(--border);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        .option-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .option-btn:hover::after {
+            left: 100%;
+        }
+
+        .option-btn:hover { 
+            border-color: var(--primary); 
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(236, 72, 153, 0.05) 100%);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.2);
+        }
+
+        .option-btn:active {
+            transform: translateY(-2px);
+        }
+
+        .option-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .option-btn.correct { 
+            background: linear-gradient(135deg, var(--success) 0%, var(--success-light) 100%); 
+            color: white; 
+            border-color: var(--success);
+            animation: celebrate 0.5s ease;
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+        }
+
+        .option-btn.wrong { 
+            background: linear-gradient(135deg, var(--error) 0%, var(--error-light) 100%); 
+            color: white; 
+            border-color: var(--error);
+            animation: shake 0.4s ease;
+            box-shadow: 0 10px 30px rgba(239, 68, 68, 0.4);
+        }
+
+        /* Type-in mode */
+        .type-input-container {
+            margin: 25px 0;
+        }
+
+        .type-input {
+            width: 100%;
+            padding: 18px 25px;
+            border: 3px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 1.3rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-align: center;
+            background: white;
+            text-transform: lowercase;
+            color: var(--text);
+        }
+
+        .type-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+            transform: scale(1.02);
+        }
+
+        .type-input.correct {
+            border-color: var(--success);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(52, 211, 153, 0.1) 100%);
+            color: var(--success);
+        }
+
+        .type-input.wrong {
+            border-color: var(--error);
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(248, 113, 113, 0.1) 100%);
+            color: var(--error);
+        }
+
+        .type-input::placeholder {
+            color: var(--text-light);
+            font-weight: 400;
+            font-style: italic;
+        }
+
+        .type-input:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .type-feedback {
+            margin-top: 18px;
+            font-weight: 700;
+            min-height: 28px;
+            font-size: 1.1rem;
+        }
+
+        .type-feedback.correct {
+            color: var(--success);
+        }
+
+        .type-feedback.wrong {
+            color: var(--error);
+        }
+
+        .type-correct-answer {
+            margin-top: 15px;
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(52, 211, 153, 0.15) 100%);
+            border-radius: var(--radius-sm);
+            color: var(--success);
+            font-weight: 700;
+            display: none;
+            border: 2px solid var(--success);
+        }
+
+        .type-correct-answer.show {
+            display: block;
+            animation: slideUp 0.3s ease;
+        }
+
+        .type-instruction {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 15px;
+            padding: 12px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(129, 140, 248, 0.1) 100%);
+            border-radius: var(--radius-sm);
+            font-weight: 500;
+        }
+
+        /* Controls */
+        .controls { 
+            display: flex; 
+            justify-content: center; 
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .action-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .action-btn:hover:not(:disabled) {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+        .action-btn:active {
+            transform: translateY(-2px);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-skip { 
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%); 
+            color: var(--text);
+        }
+
+        .btn-skip:hover:not(:disabled) { 
+            background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+        }
+
+        .btn-next { 
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); 
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-next:hover:not(:disabled) {
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.5);
+        }
+
+        .btn-check {
+            background: linear-gradient(135deg, var(--success) 0%, var(--success-light) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-hint {
+            background: linear-gradient(135deg, var(--warning) 0%, var(--warning-light) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+        }
+
+        .btn-audio {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+        }
+
+        /* Mode Select */
+        .mode-select { 
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .mode-btn {
+            padding: 12px 22px;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 0.9rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .mode-btn:hover { 
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .mode-btn.active { 
+            background: white; 
+            color: var(--primary);
+            box-shadow: 0 10px 40px rgba(255,255,255,0.3);
+            transform: translateY(-3px);
+        }
+
+        /* Search */
+        .search-container {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 18px 25px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: var(--card-bg);
+            color: var(--text);
+        }
+
+        .search-bar:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            font-size: 1.3rem;
+        }
+
+        /* Filter Buttons */
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid var(--border);
+            background: var(--card-bg);
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            color: var(--text);
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        /* Dictionary */
+        .dict-list { 
+            list-style: none; 
+            max-height: 550px;
+            overflow-y: auto;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+        }
+
+        .dict-item {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            padding: 20px 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .dict-item:hover {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(236, 72, 153, 0.05) 100%);
+            padding-left: 30px;
+        }
+
+        .dict-item:last-child {
+            border-bottom: none;
+        }
+
+        .dict-item strong { 
+            color: var(--primary); 
+            font-size: 1.15rem;
+            font-weight: 800;
+        }
+
+        .dict-item span { 
+            color: var(--text-light); 
+            font-size: 1rem;
+        }
+
+        .dict-example { 
+            font-style: italic; 
+            color: var(--text-light); 
+            font-size: 0.95rem; 
+            margin-top: 10px;
+            padding-left: 15px;
+            border-left: 3px solid var(--border);
+        }
+
+        .dict-translation {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-top: 8px;
+            padding-left: 15px;
+            border-left: 3px solid var(--warning);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 550px) {
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: var(--radius-sm);
+            text-align: center;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .stat-number { 
+            font-size: 3rem; 
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+        }
+
+        .stat-number.success {
+            background: linear-gradient(135deg, var(--success) 0%, var(--success-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-number.error {
+            background: linear-gradient(135deg, var(--error) 0%, var(--error-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label { 
+            color: var(--text-light); 
+            font-weight: 600;
+            margin-top: 12px;
+            font-size: 0.95rem;
+        }
+
+        .accuracy-bar {
+            width: 100%;
+            height: 12px;
+            background: var(--border);
+            border-radius: 6px;
+            margin-top: 18px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .accuracy-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success) 0%, var(--primary) 100%);
+            border-radius: 6px;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Review Card */
+        .review-card {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(251, 191, 36, 0.15) 100%);
+            border: 2px solid var(--warning);
+            border-radius: var(--radius-sm);
+            padding: 22px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .review-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 10px 30px rgba(245, 158, 11, 0.2);
+        }
+
+        .review-card.correct {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(52, 211, 153, 0.15) 100%);
+            border-color: var(--success);
+        }
+
+        .review-card.wrong {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(248, 113, 113, 0.15) 100%);
+            border-color: var(--error);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--text);
+            color: white;
+            padding: 18px 35px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.success { 
+            background: linear-gradient(135deg, var(--success) 0%, var(--success-light) 100%);
+        }
+        .toast.error { 
+            background: linear-gradient(135deg, var(--error) 0%, var(--error-light) 100%);
+        }
+        .toast.warning {
+            background: linear-gradient(135deg, var(--warning) 0%, var(--warning-light) 100%);
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            top: -10px;
+            z-index: 999;
+            animation: confettiFall 3s ease-out forwards;
+            border-radius: 3px;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { 
+            background: rgba(255,255,255,0.1); 
+            border-radius: 5px; 
+        }
+        ::-webkit-scrollbar-thumb { 
+            background: var(--primary); 
+            border-radius: 5px; 
+        }
+        ::-webkit-scrollbar-thumb:hover { 
+            background: var(--primary-dark); 
+        }
+
+        /* Level Badge */
+        .level-badge {
+            position: absolute;
+            top: -15px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--warning) 0%, var(--warning-light) 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .welcome-screen h2 {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .welcome-screen p {
+            color: var(--text-light);
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .welcome-btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+        }
+
+        .welcome-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 20px 50px rgba(99, 102, 241, 0.5);
+        }
+
+        /* Responsive */
+        @media (max-width: 400px) {
+            header h1 { font-size: 1.4rem; }
+            .nav-btn { padding: 10px 16px; font-size: 0.8rem; }
+            .game-card { padding: 20px; }
+            .stat-card { padding: 20px; }
+            .stat-number { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-animation">
+    <div class="bg-circle"></div>
+    <div class="bg-circle"></div>
+    <div class="bg-circle"></div>
+</div>
+
+<button class="settings-btn" onclick="toggleSettings()" title="Настройки">⚙️</button>
+
+<header>
+    <h1>🎓 Phrasal Verbs Master</h1>
+    <div class="subtitle">Изучайте и практикуйте английские фразовые глаголы</div>
+    <nav>
+        <button class="nav-btn active" data-section="game">🎮 Тренажёр</button>
+        <button class="nav-btn" data-section="dictionary">📖 Словарь</button>
+        <button class="nav-btn" data-section="stats">📊 Статистика</button>
+        <button class="nav-btn" data-section="review">🔄 Ошибки</button>
+    </nav>
+</header>
+
+<div class="container">
+    <div id="game" class="section active">
+        <div class="mode-select">
+            <button class="mode-btn active" data-mode="eng-rus">EN → RU</button>
+            <button class="mode-btn" data-mode="rus-eng">RU → EN</button>
+            <button class="mode-btn" data-mode="fill">📝 Вставка</button>
+            <button class="mode-btn" data-mode="type">✍️ Впиши</button>
+        </div>
+
+        <div class="game-card">
+            <div class="level-badge" id="levelBadge">Уровень 1</div>
+            
+            <div class="stats-bar">
+                <div class="stat-item correct">
+                    <span class="stat-icon">✓</span>
+                    <span id="sessionCorrect">0</span>
+                </div>
+                <div class="stat-item wrong">
+                    <span class="stat-icon">✗</span>
+                    <span id="sessionWrong">0</span>
+                </div>
+                <div class="stat-item streak">
+                    <span class="stat-icon">🔥</span>
+                    <span id="sessionStreak">0</span>
+                </div>
+                <div class="stat-item timer">
+                    <span class="stat-icon">⏱️</span>
+                    <span id="timerText">30s</span>
+                </div>
+            </div>
+
+            <div class="timer-container">
+                <div class="timer-bar" id="timerBar"></div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            
+            <div id="questionArea">
+                <div class="mode-badge" id="modeBadge">EN → RU</div>
+                <div class="question-text" id="questionText">Загрузка...</div>
+                <div class="main-content" id="mainContent"></div>
+                <div class="example-text" id="exampleText"></div>
+                <div class="translation-text hidden" id="translationText"></div>
+                <div class="hint-text" id="hintText"></div>
+                
+                <div class="options-grid" id="optionsArea"></div>
+                
+                <div class="type-input-container" id="typeInputContainer" style="display:none;">
+                    <div class="type-instruction">Введите фразовый глагол в правильной форме</div>
+                    <input type="text" class="type-input" id="typeInput" placeholder="введите ответ..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                    <div class="type-feedback" id="typeFeedback"></div>
+                    <div class="type-correct-answer" id="typeCorrectAnswer"></div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="action-btn btn-audio" id="audioBtn" title="Озвучить">🔊</button>
+                <button class="action-btn btn-hint" id="hintBtn" title="Подсказка">💡 Подсказка</button>
+                <button class="action-btn btn-skip" id="skipBtn" title="Пропустить">⏭️ Пропустить</button>
+                <button class="action-btn btn-check" id="checkBtn" style="display:none;">✅ Проверить</button>
+                <button class="action-btn btn-next" id="nextBtn">Далее →</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="dictionary" class="section">
+        <div class="search-container">
+            <input type="text" class="search-bar" id="searchInput" placeholder="🔍 Поиск фразового глагола...">
+            <span class="search-icon">🔍</span>
+        </div>
+        <div class="filter-buttons" id="filterButtons"></div>
+        <ul class="dict-list" id="dictList"></ul>
+    </div>
+
+    <div id="stats" class="section">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number success" id="totalCorrect">0</div>
+                <div class="stat-label">Правильных ответов</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number error" id="totalWrong">0</div>
+                <div class="stat-label">Ошибок</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalQuestions">0</div>
+                <div class="stat-label">Всего вопросов</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="bestStreak">0</div>
+                <div class="stat-label">Лучшая серия</div>
+            </div>
+        </div>
+        
+        <div class="stat-card" style="margin-bottom: 25px;">
+            <div class="stat-label">Точность</div>
+            <div class="stat-number" id="accuracyPercent">0%</div>
+            <div class="accuracy-bar">
+                <div class="accuracy-fill" id="accuracyBar"></div>
+            </div>
+        </div>
+
+        <button class="action-btn btn-skip" style="width:100%; justify-content:center;" id="resetBtn">
+            🗑️ Сбросить статистику
+        </button>
+    </div>
+
+    <div id="review" class="section">
+        <div class="game-card">
+            <h2 style="margin-bottom: 20px; color: var(--text);">📚 Повторение ошибок</h2>
+            <p style="color: var(--text-light); margin-bottom: 25px; line-height: 1.6;">
+                Здесь собраны фразовые глаголы, в которых вы ошибались. Повторяйте их для лучшего запоминания!
+            </p>
+            <div id="reviewList"></div>
+            <button class="action-btn btn-next" id="reviewBtn" style="display: none; margin-top: 25px;">
+                🎯 Начать повторение
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settingsOverlay">
+    <div class="modal">
+        <button class="modal-close" onclick="toggleSettings()">✕</button>
+        <h2>⚙️ Настройки</h2>
+        
+        <div class="setting-item">
+            <div>
+                <div class="setting-label">Тёмная тема</div>
+                <div class="setting-desc">Переключить светлый/тёмный режим</div>
+            </div>
+            <label class="toggle">
+                <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()">
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+
+        <div class="setting-item">
+            <div>
+                <div class="setting-label">Звуковые эффекты</div>
+                <div class="setting-desc">Включить звуки при ответах</div>
+            </div>
+            <label class="toggle">
+                <input type="checkbox" id="soundToggle" onchange="toggleSound()">
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+
+        <div class="setting-item">
+            <div>
+                <div class="setting-label">Таймер</div>
+                <div class="setting-desc">Время на ответ</div>
+            </div>
+            <select class="setting-select" id="timerSelect" onchange="updateTimerSetting()">
+                <option value="15">15 секунд</option>
+                <option value="30" selected>30 секунд</option>
+                <option value="45">45 секунд</option>
+                <option value="60">60 секунд</option>
+            </select>
+        </div>
+
+        <div class="setting-item">
+            <div>
+                <div class="setting-label">Количество вопросов</div>
+                <div class="setting-desc">Вопросов за сессию</div>
+            </div>
+            <select class="setting-select" id="questionsSelect" onchange="updateQuestionsSetting()">
+                <option value="10">10 вопросов</option>
+                <option value="20" selected>20 вопросов</option>
+                <option value="50">50 вопросов</option>
+                <option value="100">100 вопросов</option>
+            </select>
+        </div>
+
+        <div class="setting-item">
+            <div>
+                <div class="setting-label">Автосохранение</div>
+                <div class="setting-desc">Сохранять прогресс автоматически</div>
+            </div>
+            <label class="toggle">
+                <input type="checkbox" id="autosaveToggle" checked disabled>
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+    'use strict';
+
+    // Database with corrected examples and proper verb forms
+    const database = [
+        { en: "bring up", ru: "воспитывать / поднимать тему", ex: "He was brought up by his grandmother.", trans: "Его воспитала бабушка.", form: "past_participle" },
+        { en: "call off", ru: "отменять", ex: "They called off the meeting due to the storm.", trans: "Они отменили встречу из-за шторма.", form: "past" },
+        { en: "carry on", ru: "продолжать", ex: "Please carry on with your work.", trans: "Пожалуйста, продолжайте работать.", form: "base" },
+        { en: "carry out", ru: "выполнять", ex: "Scientists carried out important experiments.", trans: "Учёные провели важные эксперименты.", form: "past" },
+        { en: "catch up", ru: "догонять", ex: "I need to catch up with my studies.", trans: "Мне нужно догнать учёбу.", form: "base" },
+        { en: "come across", ru: "натыкаться", ex: "I came across an old photo in the attic.", trans: "Я наткнулся на старую фотографию на чердаке.", form: "past" },
+        { en: "come up with", ru: "придумывать", ex: "She came up with a brilliant idea.", trans: "Она придумала блестящую идею.", form: "past" },
+        { en: "cut down", ru: "сокращать", ex: "You should cut down on sugar.", trans: "Тебе следует сократить потребление сахара.", form: "base" },
+        { en: "do without", ru: "обходиться без", ex: "We can't do without electricity.", trans: "Мы не можем обходиться без электричества.", form: "base" },
+        { en: "drop out", ru: "бросать учёбу", ex: "He dropped out of university last year.", trans: "Он бросил университет в прошлом году.", form: "past" },
+        { en: "fall apart", ru: "разваливаться", ex: "The old book fell apart in my hands.", trans: "Старая книга развалилась у меня в руках.", form: "past" },
+        { en: "figure out", ru: "понимать", ex: "I can't figure out this math problem.", trans: "Я не могу понять эту математическую задачу.", form: "base" },
+        { en: "fill in", ru: "заполнять", ex: "Please fill in the application form.", trans: "Пожалуйста, заполните заявку.", form: "base" },
+        { en: "find out", ru: "узнавать", ex: "I need to find out the truth.", trans: "Мне нужно узнать правду.", form: "base" },
+        { en: "get along", ru: "ладить", ex: "Do you get along with your colleagues?", trans: "Ты ладишь со своими коллегами?", form: "base" },
+        { en: "get away", ru: "сбежать", ex: "The thief got away from the police.", trans: "Вор сбежал от полиции.", form: "past" },
+        { en: "get over", ru: "оправиться", ex: "It took time to get over the illness.", trans: "Потребовалось время, чтобы оправиться от болезни.", form: "base" },
+        { en: "give up", ru: "сдаваться", ex: "Don't give up on your dreams.", trans: "Не сдавайся и не отказывайся от своих мечтаний.", form: "base" },
+        { en: "go on", ru: "происходить", ex: "What is going on in the kitchen?", trans: "Что происходит на кухне?", form: "continuous" },
+        { en: "grow up", ru: "взрослеть", ex: "I grew up in a small town.", trans: "Я вырос в маленьком городе.", form: "past" },
+        { en: "hand in", ru: "сдавать работу", ex: "Hand in your homework by Friday.", trans: "Сдайте домашнюю работу к пятнице.", form: "base" },
+        { en: "hang out", ru: "тусоваться", ex: "We like to hang out at the park.", trans: "Нам нравится проводить время в парке.", form: "base" },
+        { en: "hold on", ru: "подождать", ex: "Hold on a minute, please.", trans: "Подождите минутку, пожалуйста.", form: "base" },
+        { en: "keep on", ru: "продолжать", ex: "Keep on trying and you will succeed.", trans: "Продолжай пытаться, и у тебя получится.", form: "base" },
+        { en: "look after", ru: "заботиться", ex: "Can you look after my cat this weekend?", trans: "Ты можешь присмотреть за моей кошкой в эти выходные?", form: "base" },
+        { en: "look for", ru: "искать", ex: "I am looking for my keys.", trans: "Я ищу свои ключи.", form: "continuous" },
+        { en: "look forward to", ru: "с нетерпением ждать", ex: "I look forward to seeing you soon.", trans: "Я с нетерпением жду встречи с тобой.", form: "base" },
+        { en: "look up", ru: "искать информацию", ex: "Look up the word in the dictionary.", trans: "Найди это слово в словаре.", form: "base" },
+        { en: "make up", ru: "выдумывать", ex: "He made up an excuse for being late.", trans: "Он придумал оправдание за опоздание.", form: "past" },
+        { en: "pass out", ru: "терять сознание", ex: "She nearly passed out from the heat.", trans: "Она почти потеряла сознание от жары.", form: "past" },
+        { en: "pick up", ru: "забирать", ex: "Can you pick me up from the station?", trans: "Ты можешь забрать меня со станции?", form: "base" },
+        { en: "point out", ru: "указывать на", ex: "He pointed out my mistake politely.", trans: "Он вежливо указал на мою ошибку.", form: "past" },
+        { en: "put off", ru: "откладывать", ex: "Don't put off your homework until tomorrow.", trans: "Не откладывай домашнюю работу на завтра.", form: "base" },
+        { en: "put on", ru: "надевать", ex: "Put on your coat, it's cold outside.", trans: "Надень пальто, на улице холодно.", form: "base" },
+        { en: "run out of", ru: "заканчиваться", ex: "We have run out of milk.", trans: "У нас закончилось молоко.", form: "past_participle" },
+        { en: "set up", ru: "устанавливать", ex: "They set up a new business last year.", trans: "В прошлом году они открыли новый бизнес.", form: "past" },
+        { en: "show up", ru: "появляться", ex: "He didn't show up at the party.", trans: "Он не появился на вечеринке.", form: "base" },
+        { en: "take after", ru: "быть похожим", ex: "She takes after her mother in appearance.", trans: "Она похожа на свою мать внешне.", form: "third" },
+        { en: "take off", ru: "взлетать", ex: "The plane took off on time.", trans: "Самолёт взлетел вовремя.", form: "past" },
+        { en: "turn down", ru: "отвергать", ex: "He turned down the job offer.", trans: "Он отклонил предложение о работе.", form: "past" },
+        { en: "turn up", ru: "увеличивать звук", ex: "Can you turn up the volume?", trans: "Ты можешь сделать звук громче?", form: "base" },
+        { en: "work out", ru: "тренироваться", ex: "I work out at the gym every morning.", trans: "Я тренируюсь в спортзале каждое утро.", form: "base" },
+        { en: "break down", ru: "ломаться", ex: "My car broke down on the highway.", trans: "Моя машина сломалась на шоссе.", form: "past" },
+        { en: "break up", ru: "расставаться", ex: "They decided to break up after three years.", trans: "Они решили расстаться после трёх лет отношений.", form: "base" },
+        { en: "bring about", ru: "вызывать", ex: "The new law brought about many changes.", trans: "Новый закон вызвал много изменений.", form: "past" },
+        { en: "call for", ru: "требовать", ex: "This situation calls for immediate action.", trans: "Эта ситуация требует немедленных действий.", form: "third" },
+        { en: "check in", ru: "регистрироваться", ex: "We checked in at the hotel at noon.", trans: "Мы зарегистрировались в отеле в полдень.", form: "past" },
+        { en: "check out", ru: "выписываться", ex: "You need to check out by 11 AM.", trans: "Вам нужно выписаться до 11 утра.", form: "base" },
+        { en: "clear up", ru: "проясняться", ex: "The weather should clear up tomorrow.", trans: "Завтра погода должна проясниться.", form: "base" },
+        { en: "come back", ru: "возвращаться", ex: "When will you come back from vacation?", trans: "Когда ты вернёшься из отпуска?", form: "base" },
+        { en: "ask for", ru: "просить", ex: "He asked for help with the project.", trans: "Он попросил помощи с проектом.", form: "past" },
+        { en: "back up", ru: "поддерживать", ex: "Please back up your important files.", trans: "Пожалуйста, сделайте резервную копию важных файлов.", form: "base" },
+        { en: "blow up", ru: "взрывать", ex: "The old building was blown up safely.", trans: "Старое здание было безопасно взорвано.", form: "past_participle" },
+        { en: "burn out", ru: "выгорать", ex: "Many teachers burn out from stress.", trans: "Многие учителя выгорают от стресса.", form: "base" },
+        { en: "calm down", ru: "успокаиваться", ex: "Please calm down and tell me what happened.", trans: "Пожалуйста, успокойся и расскажи мне, что случилось.", form: "base" },
+        { en: "cheer up", ru: "ободрять", ex: "Cheer up! Everything will be fine.", trans: "Не унывай! Всё будет хорошо.", form: "base" },
+        { en: "close down", ru: "закрывать бизнес", ex: "The factory closed down last month.", trans: "Фабрика закрылась в прошлом месяце.", form: "past" },
+        { en: "count on", ru: "рассчитывать на", ex: "You can count on me for support.", trans: "Ты можешь рассчитывать на мою поддержку.", form: "base" },
+        { en: "deal with", ru: "иметь дело с", ex: "I have to deal with this problem alone.", trans: "Мне приходится справляться с этой проблемой в одиночку.", form: "base" },
+        { en: "dress up", ru: "наряжаться", ex: "We dressed up for the wedding.", trans: "Мы нарядились на свадьбу.", form: "past" },
+        { en: "end up", ru: "оказываться", ex: "We ended up at a nice restaurant.", trans: "В итоге мы оказались в хорошем ресторане.", form: "past" },
+        { en: "fit in", ru: "вписываться", ex: "It took time to fit in with the new team.", trans: "Потребовалось время, чтобы влиться в новую команду.", form: "base" },
+        { en: "get by", ru: "сводить концы", ex: "It's hard to get by on a low salary.", trans: "Трудно сводить концы с концами на низкую зарплату.", form: "base" },
+        { en: "get into", ru: "увлекаться", ex: "I recently got into photography.", trans: "Я недавно увлёкся фотографией.", form: "past" },
+        { en: "go off", ru: "срабатывать", ex: "The alarm went off at 6 AM.", trans: "Будильник сработал в 6 утра.", form: "past" },
+        { en: "go through", ru: "переживать", ex: "She went through a difficult time.", trans: "Она переживала трудное время.", form: "past" },
+        { en: "head for", ru: "направляться", ex: "We are heading for the city center.", trans: "Мы направляемся в центр города.", form: "continuous" },
+        { en: "hear of", ru: "слышать о", ex: "Have you heard of this author?", trans: "Ты слышал об этом авторе?", form: "past_participle" },
+        { en: "help out", ru: "помогать", ex: "Can you help me out with this task?", trans: "Ты можешь помочь мне с этим заданием?", form: "base" },
+        { en: "join in", ru: "присоединяться", ex: "Everyone joined in the celebration.", trans: "Все присоединились к празднованию.", form: "past" },
+        { en: "let down", ru: "подводить", ex: "I promise I won't let you down.", trans: "Я обещаю, что не подведу тебя.", form: "base" },
+        { en: "live up to", ru: "оправдывать", ex: "The movie didn't live up to expectations.", trans: "Фильм не оправдал ожиданий.", form: "base" },
+        { en: "log in", ru: "входить в систему", ex: "You need to log in to your account.", trans: "Вам нужно войти в свой аккаунт.", form: "base" },
+        { en: "mess up", ru: "напортачить", ex: "I messed up the presentation yesterday.", trans: "Я испортил презентацию вчера.", form: "past" },
+        { en: "move in", ru: "въезжать", ex: "When are you moving into the new apartment?", trans: "Когда ты въезжаешь в новую квартиру?", form: "continuous" },
+        { en: "move out", ru: "съезжать", ex: "He moved out of his parents' house.", trans: "Он съехал из дома родителей.", form: "past" },
+        { en: "opt out", ru: "отказаться", ex: "You can opt out of the program anytime.", trans: "Ты можешь отказаться от программы в любое время.", form: "base" },
+        { en: "pay back", ru: "возвращать долг", ex: "I will pay you back next week.", trans: "Я верну тебе деньги на следующей неделе.", form: "base" },
+        { en: "pull over", ru: "припарковаться", ex: "The police asked him to pull over.", trans: "Полиция попросила его припарковаться у обочины.", form: "base" },
+        { en: "rip off", ru: "обманывать", ex: "They ripped us off at that restaurant.", trans: "Нас обманули в этом ресторане.", form: "past" },
+        { en: "rule out", ru: "исключать", ex: "We can't rule out any possibilities.", trans: "Мы не можем исключить никакие возможности.", form: "base" },
+        { en: "settle down", ru: "остепениться", ex: "He wants to settle down and start a family.", trans: "Он хочет остепениться и создать семью.", form: "base" },
+        { en: "slow down", ru: "замедляться", ex: "Please slow down, you're driving too fast.", trans: "Пожалуйста, сбавь скорость, ты едешь слишком быстро.", form: "base" },
+        { en: "sort out", ru: "разбираться", ex: "I need to sort out my finances.", trans: "Мне нужно разобраться со своими финансами.", form: "base" },
+        { en: "speak up", ru: "говорить громче", ex: "Please speak up, I can't hear you.", trans: "Пожалуйста, говори громче, я тебя не слышу.", form: "base" },
+        { en: "stand by", ru: "поддерживать", ex: "I will stand by you no matter what.", trans: "Я буду поддерживать тебя, что бы ни случилось.", form: "base" },
+        { en: "stand out", ru: "выделяться", ex: "Her talent makes her stand out.", trans: "Её талант заставляет её выделяться.", form: "base" },
+        { en: "step in", ru: "вмешиваться", ex: "The manager had to step in to solve the conflict.", trans: "Менеджеру пришлось вмешаться, чтобы решить конфликт.", form: "base" },
+        { en: "switch off", ru: "выключать", ex: "Don't forget to switch off the lights.", trans: "Не забудь выключить свет.", form: "base" },
+        { en: "take in", ru: "понимать", ex: "There was too much information to take in.", trans: "Было слишком много информации для восприятия.", form: "base" },
+        { en: "talk over", ru: "обсуждать", ex: "Let's talk over the details tomorrow.", trans: "Давайте обсудим детали завтра.", form: "base" },
+        { en: "think over", ru: "обдумывать", ex: "I need time to think over your proposal.", trans: "Мне нужно время, чтобы обдумать твоё предложение.", form: "base" },
+        { en: "throw away", ru: "выбрасывать", ex: "Don't throw away old photos.", trans: "Не выбрасывай старые фотографии.", form: "base" },
+        { en: "try on", ru: "примерять", ex: "Can I try on these shoes?", trans: "Могу я примерить эти туфли?", form: "base" },
+        { en: "use up", ru: "использовать полностью", ex: "We used up all the paper.", trans: "Мы использовали всю бумагу.", form: "past" },
+        { en: "warm up", ru: "разогреваться", ex: "Athletes warm up before the race.", trans: "Спортсмены разогреваются перед забегом.", form: "base" },
+        { en: "wear out", ru: "изнашиваться", ex: "My shoes are worn out.", trans: "Мои туфли износились.", form: "past_participle" },
+        { en: "write down", ru: "записывать", ex: "Write down the important points.", trans: "Запиши важные моменты.", form: "base" }
+    ];
+
+    // Complete irregular verbs conjugation table
+    const irregularVerbs = {
+        'ask': { past: 'asked', participle: 'asked' },
+        'back': { past: 'backed', participle: 'backed' },
+        'be': { past: 'was/were', participle: 'been' },
+        'blow': { past: 'blew', participle: 'blown' },
+        'break': { past: 'broke', participle: 'broken' },
+        'bring': { past: 'brought', participle: 'brought' },
+        'burn': { past: 'burnt', participle: 'burnt' },
+        'call': { past: 'called', participle: 'called' },
+        'calm': { past: 'calmed', participle: 'calmed' },
+        'carry': { past: 'carried', participle: 'carried' },
+        'catch': { past: 'caught', participle: 'caught' },
+        'check': { past: 'checked', participle: 'checked' },
+        'cheer': { past: 'cheered', participle: 'cheered' },
+        'clear': { past: 'cleared', participle: 'cleared' },
+        'close': { past: 'closed', participle: 'closed' },
+        'come': { past: 'came', participle: 'come' },
+        'count': { past: 'counted', participle: 'counted' },
+        'cut': { past: 'cut', participle: 'cut' },
+        'deal': { past: 'dealt', participle: 'dealt' },
+        'do': { past: 'did', participle: 'done' },
+        'dress': { past: 'dressed', participle: 'dressed' },
+        'drop': { past: 'dropped', participle: 'dropped' },
+        'end': { past: 'ended', participle: 'ended' },
+        'fall': { past: 'fell', participle: 'fallen' },
+        'figure': { past: 'figured', participle: 'figured' },
+        'fill': { past: 'filled', participle: 'filled' },
+        'find': { past: 'found', participle: 'found' },
+        'fit': { past: 'fit', participle: 'fit' },
+        'get': { past: 'got', participle: 'got' },
+        'give': { past: 'gave', participle: 'given' },
+        'go': { past: 'went', participle: 'gone' },
+        'grow': { past: 'grew', participle: 'grown' },
+        'hand': { past: 'handed', participle: 'handed' },
+        'hang': { past: 'hung', participle: 'hung' },
+        'head': { past: 'headed', participle: 'headed' },
+        'hear': { past: 'heard', participle: 'heard' },
+        'help': { past: 'helped', participle: 'helped' },
+        'hold': { past: 'held', participle: 'held' },
+        'join': { past: 'joined', participle: 'joined' },
+        'keep': { past: 'kept', participle: 'kept' },
+        'let': { past: 'let', participle: 'let' },
+        'live': { past: 'lived', participle: 'lived' },
+        'log': { past: 'logged', participle: 'logged' },
+        'look': { past: 'looked', participle: 'looked' },
+        'make': { past: 'made', participle: 'made' },
+        'mess': { past: 'messed', participle: 'messed' },
+        'move': { past: 'moved', participle: 'moved' },
+        'opt': { past: 'opted', participle: 'opted' },
+        'pass': { past: 'passed', participle: 'passed' },
+        'pay': { past: 'paid', participle: 'paid' },
+        'pick': { past: 'picked', participle: 'picked' },
+        'point': { past: 'pointed', participle: 'pointed' },
+        'pull': { past: 'pulled', participle: 'pulled' },
+        'put': { past: 'put', participle: 'put' },
+        'rip': { past: 'ripped', participle: 'ripped' },
+        'run': { past: 'ran', participle: 'run' },
+        'rule': { past: 'ruled', participle: 'ruled' },
+        'set': { past: 'set', participle: 'set' },
+        'settle': { past: 'settled', participle: 'settled' },
+        'show': { past: 'showed', participle: 'shown' },
+        'slow': { past: 'slowed', participle: 'slowed' },
+        'sort': { past: 'sorted', participle: 'sorted' },
+        'speak': { past: 'spoke', participle: 'spoken' },
+        'stand': { past: 'stood', participle: 'stood' },
+        'step': { past: 'stepped', participle: 'stepped' },
+        'switch': { past: 'switched', participle: 'switched' },
+        'take': { past: 'took', participle: 'taken' },
+        'talk': { past: 'talked', participle: 'talked' },
+        'think': { past: 'thought', participle: 'thought' },
+        'throw': { past: 'threw', participle: 'thrown' },
+        'try': { past: 'tried', participle: 'tried' },
+        'turn': { past: 'turned', participle: 'turned' },
+        'use': { past: 'used', participle: 'used' },
+        'warm': { past: 'warmed', participle: 'warmed' },
+        'wear': { past: 'wore', participle: 'worn' },
+        'work': { past: 'worked', participle: 'worked' },
+        'write': { past: 'wrote', participle: 'written' }
+    };
+
+    // Settings
+    let settings = {
+        darkMode: false,
+        soundEnabled: true,
+        timerDuration: 30,
+        questionsPerSession: 20
+    };
+
+    // State
+    let state = {
+        currentMode: 'eng-rus',
+        currentQuestion: null,
+        score: { correct: 0, wrong: 0, bestStreak: 0, totalQuestions: 0 },
+        sessionStats: { correct: 0, wrong: 0, streak: 0 },
+        mistakes: [],
+        shuffledDB: [],
+        questionIndex: 0,
+        timer: null,
+        timeLeft: 30,
+        hintShown: false,
+        translationShown: false,
+        level: 1
+    };
+
+    // DOM Elements
+    const elements = {};
+
+    // Initialize
+    function init() {
+        cacheElements();
+        loadSettings();
+        loadStats();
+        loadMistakes();
+        applySettings();
+        shuffleArray(database);
+        state.shuffledDB = [...database];
+        renderDictionary(database);
+        createFilterButtons();
+        setupEventListeners();
+        updateLevel();
+        startGame();
+    }
+
+    function cacheElements() {
+        elements.sections = document.querySelectorAll('.section');
+        elements.navBtns = document.querySelectorAll('.nav-btn');
+        elements.modeBtns = document.querySelectorAll('.mode-btn');
+        elements.sessionCorrect = document.getElementById('sessionCorrect');
+        elements.sessionWrong = document.getElementById('sessionWrong');
+        elements.sessionStreak = document.getElementById('sessionStreak');
+        elements.timerText = document.getElementById('timerText');
+        elements.timerBar = document.getElementById('timerBar');
+        elements.progressBar = document.getElementById('progressBar');
+        elements.modeBadge = document.getElementById('modeBadge');
+        elements.questionText = document.getElementById('questionText');
+        elements.mainContent = document.getElementById('mainContent');
+        elements.exampleText = document.getElementById('exampleText');
+        elements.translationText = document.getElementById('translationText');
+        elements.hintText = document.getElementById('hintText');
+        elements.optionsArea = document.getElementById('optionsArea');
+        elements.typeInputContainer = document.getElementById('typeInputContainer');
+        elements.typeInput = document.getElementById('typeInput');
+        elements.typeFeedback = document.getElementById('typeFeedback');
+        elements.typeCorrectAnswer = document.getElementById('typeCorrectAnswer');
+        elements.nextBtn = document.getElementById('nextBtn');
+        elements.skipBtn = document.getElementById('skipBtn');
+        elements.hintBtn = document.getElementById('hintBtn');
+        elements.checkBtn = document.getElementById('checkBtn');
+        elements.audioBtn = document.getElementById('audioBtn');
+        elements.searchInput = document.getElementById('searchInput');
+        elements.filterButtons = document.getElementById('filterButtons');
+        elements.dictList = document.getElementById('dictList');
+        elements.totalCorrect = document.getElementById('totalCorrect');
+        elements.totalWrong = document.getElementById('totalWrong');
+        elements.totalQuestions = document.getElementById('totalQuestions');
+        elements.bestStreak = document.getElementById('bestStreak');
+        elements.accuracyPercent = document.getElementById('accuracyPercent');
+        elements.accuracyBar = document.getElementById('accuracyBar');
+        elements.resetBtn = document.getElementById('resetBtn');
+        elements.reviewList = document.getElementById('reviewList');
+        elements.reviewBtn = document.getElementById('reviewBtn');
+        elements.toast = document.getElementById('toast');
+        elements.settingsOverlay = document.getElementById('settingsOverlay');
+        elements.darkModeToggle = document.getElementById('darkModeToggle');
+        elements.soundToggle = document.getElementById('soundToggle');
+        elements.timerSelect = document.getElementById('timerSelect');
+        elements.questionsSelect = document.getElementById('questionsSelect');
+        elements.levelBadge = document.getElementById('levelBadge');
+    }
+
+    // Settings Functions
+    function loadSettings() {
+        try {
+            const saved = localStorage.getItem('phrasal_verbs_settings_v2');
+            if (saved) {
+                settings = { ...settings, ...JSON.parse(saved) };
+            }
+        } catch(e) {
+            console.log('Settings load error:', e);
+        }
+    }
+
+    function saveSettings() {
+        try {
+            localStorage.setItem('phrasal_verbs_settings_v2', JSON.stringify(settings));
+        } catch(e) {
+            console.log('Settings save error:', e);
+        }
+    }
+
+    function applySettings() {
+        // Dark mode
+        if (settings.darkMode) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            elements.darkModeToggle.checked = true;
+        }
+        
+        // Sound
+        elements.soundToggle.checked = settings.soundEnabled;
+        
+        // Timer
+        elements.timerSelect.value = settings.timerDuration;
+        
+        // Questions
+        elements.questionsSelect.value = settings.questionsPerSession;
+    }
+
+    function toggleSettings() {
+        elements.settingsOverlay.classList.toggle('show');
+    }
+
+    function toggleDarkMode() {
+        settings.darkMode = !settings.darkMode;
+        if (settings.darkMode) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+            document.documentElement.removeAttribute('data-theme');
+        }
+        saveSettings();
+        showToast(settings.darkMode ? '🌙 Тёмная тема включена' : '☀️ Светлая тема включена', 'success');
+    }
+
+    function toggleSound() {
+        settings.soundEnabled = !settings.soundEnabled;
+        saveSettings();
+        showToast(settings.soundEnabled ? '🔊 Звук включён' : '🔇 Звук выключен', 'warning');
+    }
+
+    function updateTimerSetting() {
+        settings.timerDuration = parseInt(elements.timerSelect.value);
+        saveSettings();
+        showToast('⏱️ Таймер установлен на ' + settings.timerDuration + ' сек', 'success');
+    }
+
+    function updateQuestionsSetting() {
+        settings.questionsPerSession = parseInt(elements.questionsSelect.value);
+        saveSettings();
+        showToast('📝 ' + settings.questionsPerSession + ' вопросов за сессию', 'success');
+    }
+
+    function setupEventListeners() {
+        elements.navBtns.forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                showSection(this.dataset.section);
+            });
+        });
+
+        elements.modeBtns.forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                setMode(this.dataset.mode);
+            });
+        });
+
+        elements.nextBtn.addEventListener('click', nextQuestion);
+        elements.skipBtn.addEventListener('click', skipQuestion);
+        elements.hintBtn.addEventListener('click', showHint);
+        elements.checkBtn.addEventListener('click', checkTypeAnswer);
+        elements.audioBtn.addEventListener('click', playAudio);
+        elements.resetBtn.addEventListener('click', resetStats);
+        elements.reviewBtn.addEventListener('click', startReview);
+        elements.searchInput.addEventListener('input', filterDictionary);
+        
+        elements.translationText.addEventListener('click', toggleTranslation);
+        
+        elements.typeInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && elements.checkBtn.style.display !== 'none') {
+                checkTypeAnswer();
+            }
+        });
+        
+        document.addEventListener('keydown', handleKeyboard);
+        
+        // Close modal on overlay click
+        elements.settingsOverlay.addEventListener('click', function(e) {
+            if (e.target === elements.settingsOverlay) {
+                toggleSettings();
+            }
+        });
+    }
+
+    function toggleTranslation() {
+        if (!state.currentQuestion) return;
+        
+        state.translationShown = !state.translationShown;
+        if (state.translationShown) {
+            elements.translationText.classList.remove('hidden');
+        } else {
+            elements.translationText.classList.add('hidden');
+        }
+    }
+
+    function showSection(sectionId) {
+        elements.sections.forEach(function(el) { el.classList.remove('active'); });
+        elements.navBtns.forEach(function(el) { el.classList.remove('active'); });
+        
+        document.getElementById(sectionId).classList.add('active');
+        var navBtn = document.querySelector('.nav-btn[data-section="' + sectionId + '"]');
+        if (navBtn) navBtn.classList.add('active');
+
+        if (sectionId === 'stats') updateStatsUI();
+        if (sectionId === 'dictionary') filterDictionary();
+        if (sectionId === 'review') renderReviewList();
+        if (sectionId === 'game') startGame();
+    }
+
+    function setMode(mode) {
+        state.currentMode = mode;
+        elements.modeBtns.forEach(function(btn) { btn.classList.remove('active'); });
+        var activeBtn = document.querySelector('.mode-btn[data-mode="' + mode + '"]');
+        if (activeBtn) activeBtn.classList.add('active');
+        
+        var labels = { 'eng-rus': 'EN → RU', 'rus-eng': 'RU → EN', 'fill': '📝 ВСТАВКА', 'type': '✍️ ВПИШИ' };
+        elements.modeBadge.innerText = labels[mode];
+        
+        // Save mode preference
+        localStorage.setItem('phrasal_verbs_last_mode', mode);
+        
+        if (mode === 'type') {
+            elements.optionsArea.style.display = 'none';
+            elements.typeInputContainer.style.display = 'block';
+            elements.checkBtn.style.display = 'inline-flex';
+            elements.nextBtn.style.display = 'none';
+            elements.hintBtn.style.display = 'inline-flex';
+        } else {
+            elements.optionsArea.style.display = 'grid';
+            elements.typeInputContainer.style.display = 'none';
+            elements.checkBtn.style.display = 'none';
+            elements.hintBtn.style.display = 'inline-flex';
+        }
+        
+        startGame();
+    }
+
+    function shuffleArray(array) {
+        for (var i = array.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var temp = array[i];
+            array[i] = array[j];
+            array[j] = temp;
+        }
+    }
+
+    function startGame() {
+        clearInterval(state.timer);
+        state.questionIndex = 0;
+        state.sessionStats = { correct: 0, wrong: 0, streak: 0 };
+        updateSessionStats();
+        shuffleArray(database);
+        state.shuffledDB = [...database];
+        nextQuestion();
+    }
+
+    function startTimer() {
+        clearInterval(state.timer);
+        state.timeLeft = settings.timerDuration;
+        updateTimerDisplay();
+        
+        state.timer = setInterval(function() {
+            state.timeLeft--;
+            updateTimerDisplay();
+            
+            if (state.timeLeft <= 10) {
+                elements.timerBar.classList.add('warning');
+            } else {
+                elements.timerBar.classList.remove('warning');
+            }
+            
+            if (state.timeLeft <= 0) {
+                clearInterval(state.timer);
+                playSound('wrong');
+                showToast('⏰ Время вышло!', 'error');
+                handleWrongAnswer();
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        elements.timerText.innerText = state.timeLeft + 's';
+        elements.timerBar.style.width = (state.timeLeft / settings.timerDuration * 100) + '%';
+    }
+
+    function conjugatePhrasalVerb(baseForm, form) {
+        var parts = baseForm.split(' ');
+        var verb = parts[0];
+        var particle = parts.slice(1).join(' ');
+        
+        if (form === 'base') {
+            return baseForm;
+        } else if (form === 'past') {
+            var conjugated = irregularVerbs[verb] ? irregularVerbs[verb].past : verb + 'ed';
+            return conjugated + ' ' + particle;
+        } else if (form === 'past_participle') {
+            var conjugated = irregularVerbs[verb] ? irregularVerbs[verb].participle : verb + 'ed';
+            return conjugated + ' ' + particle;
+        } else if (form === 'continuous') {
+            return verb + 'ing ' + particle;
+        } else if (form === 'third') {
+            var conjugated = verb;
+            if (verb.endsWith('s') || verb.endsWith('sh') || verb.endsWith('ch') || verb.endsWith('x') || verb.endsWith('o')) {
+                conjugated = verb + 'es';
+            } else if (verb.endsWith('y') && !/[aeiou]y$/.test(verb)) {
+                conjugated = verb.slice(0, -1) + 'ies';
+            } else {
+                conjugated = verb + 's';
+            }
+            return conjugated + ' ' + particle;
+        }
+        
+        return baseForm;
+    }
+
+    function nextQuestion() {
+        clearInterval(state.timer);
+        elements.nextBtn.style.display = 'none';
+        elements.timerBar.classList.remove('warning');
+        state.hintShown = false;
+        state.translationShown = false;
+        elements.hintText.innerText = '';
+        elements.hintText.classList.remove('show');
+        elements.hintBtn.disabled = false;
+        elements.translationText.classList.add('hidden');
+        elements.translationText.innerText = '';
+        
+        if (elements.typeInput) {
+            elements.typeInput.value = '';
+            elements.typeInput.className = 'type-input';
+            elements.typeInput.disabled = false;
+            elements.typeFeedback.innerText = '';
+            elements.typeCorrectAnswer.classList.remove('show');
+        }
+
+        if (state.questionIndex >= Math.min(settings.questionsPerSession, state.shuffledDB.length)) {
+            if (state.sessionStats.streak > state.score.bestStreak) {
+                state.score.bestStreak = state.sessionStats.streak;
+                saveStats();
+            }
+            playSound('celebrate');
+            showToast('🎉 Сессия завершена! Отличная работа!', 'success');
+            createConfetti();
+            state.shuffledDB = [...database];
+            shuffleArray(state.shuffledDB);
+            state.questionIndex = 0;
+            updateLevel();
+        }
+
+        state.currentQuestion = state.shuffledDB[state.questionIndex];
+        updateProgress();
+        startTimer();
+
+        elements.optionsArea.innerHTML = '';
+        elements.exampleText.innerHTML = '';
+        elements.mainContent.innerHTML = '';
+
+        var correctAnswer = '';
+        var options = [];
+        var displayContent = '';
+
+        if (state.currentMode === 'eng-rus') {
+            displayContent = state.currentQuestion.en;
+            correctAnswer = state.currentQuestion.ru;
+            options = generateOptions(state.currentQuestion, 'ru');
+            elements.translationText.innerText = state.currentQuestion.trans;
+        } else if (state.currentMode === 'rus-eng') {
+            displayContent = state.currentQuestion.ru;
+            correctAnswer = state.currentQuestion.en;
+            options = generateOptions(state.currentQuestion, 'en');
+            elements.translationText.innerText = state.currentQuestion.trans;
+        } else if (state.currentMode === 'fill' || state.currentMode === 'type') {
+            var sentenceWithGap = createFullGapSentence(state.currentQuestion.en, state.currentQuestion.ex, state.currentQuestion.form);
+            elements.exampleText.innerHTML = sentenceWithGap;
+            elements.translationText.innerText = state.currentQuestion.trans;
+            displayContent = 'Впишите правильный глагол';
+            
+            correctAnswer = conjugatePhrasalVerb(state.currentQuestion.en, state.currentQuestion.form);
+            
+            if (state.currentMode === 'fill') {
+                options = generateConjugatedOptions(state.currentQuestion, state.currentQuestion.form);
+            }
+        }
+
+        if (state.currentMode !== 'fill' && state.currentMode !== 'type') {
+            elements.mainContent.innerHTML = displayContent;
+        }
+
+        if (state.currentMode === 'fill') {
+            shuffleArray(options);
+            options.forEach(function(opt, index) {
+                var btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt.text;
+                btn.setAttribute('data-key', (index + 1) + '.');
+                btn.setAttribute('data-base', opt.base);
+                btn.addEventListener('click', function() {
+                    checkAnswer(btn, opt.base, state.currentQuestion.en);
+                });
+                elements.optionsArea.appendChild(btn);
+            });
+        } else if (state.currentMode === 'type') {
+            elements.typeInput.focus();
+            elements.typeInput.placeholder = 'введите в правильной форме...';
+        } else {
+            shuffleArray(options);
+            options.forEach(function(opt, index) {
+                var btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.setAttribute('data-key', (index + 1) + '.');
+                btn.addEventListener('click', function() {
+                    checkAnswer(btn, opt, correctAnswer);
+                });
+                elements.optionsArea.appendChild(btn);
+            });
+        }
+    }
+
+    function generateConjugatedOptions(correctItem, form) {
+        var pool = database.filter(function(i) { return i !== correctItem; });
+        shuffleArray(pool);
+        var options = pool.slice(0, 3).map(function(i) {
+            return {
+                text: conjugatePhrasalVerb(i.en, form),
+                base: i.en
+            };
+        });
+        options.push({
+            text: conjugatePhrasalVerb(correctItem.en, form),
+            base: correctItem.en
+        });
+        return options;
+    }
+
+    function createFullGapSentence(key, example, form) {
+        var conjugated = conjugatePhrasalVerb(key, form);
+        var parts = conjugated.split(' ');
+        var result = example;
+
+        var regexExact = new RegExp('\\b' + conjugated.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi');
+        if (regexExact.test(example)) {
+            return example.replace(regexExact, '<span class="gap">_______</span>');
+        }
+
+        if (parts.length === 2) {
+            var verb = parts[0];
+            var particle = parts[1];
+            var escapedParticle = particle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            var regexChanged = new RegExp('\\b' + verb + '\\s+' + escapedParticle + '\\b', 'gi');
+            
+            if (regexChanged.test(example)) {
+                return example.replace(regexChanged, '<span class="gap">_______</span>');
+            }
+        }
+
+        return example;
+    }
+
+    function generateOptions(correctItem, type) {
+        var pool = database.filter(function(i) { return i !== correctItem; });
+        shuffleArray(pool);
+        var options = pool.slice(0, 3).map(function(i) {
+            return type === 'ru' ? i.ru : i.en;
+        });
+        options.push(type === 'ru' ? correctItem.ru : correctItem.en);
+        return options;
+    }
+
+    function checkAnswer(btn, selected, correct) {
+        clearInterval(state.timer);
+        var allBtns = document.querySelectorAll('.option-btn');
+        allBtns.forEach(function(b) {
+            b.disabled = true;
+        });
+        elements.hintBtn.disabled = true;
+
+        if (selected === correct) {
+            btn.classList.add('correct');
+            state.sessionStats.correct++;
+            state.sessionStats.streak++;
+            state.score.correct++;
+            state.score.totalQuestions++;
+            saveStats();
+            playSound('correct');
+            showToast('✅ Правильно!', 'success');
+            
+            if (state.sessionStats.streak >= 5) {
+                createConfetti();
+                showToast('🔥 Супер серия: ' + state.sessionStats.streak + '!', 'success');
+            }
+        } else {
+            btn.classList.add('wrong');
+            state.sessionStats.wrong++;
+            state.sessionStats.streak = 0;
+            state.score.wrong++;
+            state.score.totalQuestions++;
+            saveStats();
+            playSound('wrong');
+            
+            addToMistakes(state.currentQuestion);
+            
+            allBtns.forEach(function(b) {
+                if (b.getAttribute('data-base') === correct) b.classList.add('correct');
+            });
+            
+            showToast('❌ Ошибка!', 'error');
+        }
+        
+        updateSessionStats();
+        updateLevel();
+        elements.nextBtn.style.display = 'inline-flex';
+    }
+
+    function checkTypeAnswer() {
+        if (!state.currentQuestion || state.currentMode !== 'type') return;
+        
+        var userAnswer = elements.typeInput.value.trim().toLowerCase();
+        var correctConjugated = conjugatePhrasalVerb(state.currentQuestion.en, state.currentQuestion.form).toLowerCase();
+        var correctBase = state.currentQuestion.en.toLowerCase();
+        
+        elements.typeInput.disabled = true;
+        elements.checkBtn.style.display = 'none';
+        elements.hintBtn.disabled = true;
+        clearInterval(state.timer);
+        
+        if (userAnswer === correctConjugated || userAnswer === correctBase) {
+            elements.typeInput.classList.add('correct');
+            elements.typeFeedback.innerText = '✅ Отлично! Правильно!';
+            elements.typeFeedback.className = 'type-feedback correct';
+            state.sessionStats.correct++;
+            state.sessionStats.streak++;
+            state.score.correct++;
+            state.score.totalQuestions++;
+            saveStats();
+            playSound('correct');
+            showToast('✅ Правильно!', 'success');
+            
+            if (state.sessionStats.streak >= 5) {
+                createConfetti();
+                showToast('🔥 Супер серия: ' + state.sessionStats.streak + '!', 'success');
+            }
+        } else {
+            elements.typeInput.classList.add('wrong');
+            elements.typeFeedback.innerText = '❌ Неверно';
+            elements.typeFeedback.className = 'type-feedback wrong';
+            elements.typeCorrectAnswer.innerText = 'Правильный ответ: ' + correctConjugated;
+            elements.typeCorrectAnswer.classList.add('show');
+            state.sessionStats.wrong++;
+            state.sessionStats.streak = 0;
+            state.score.wrong++;
+            state.score.totalQuestions++;
+            saveStats();
+            playSound('wrong');
+            addToMistakes(state.currentQuestion);
+            showToast('❌ Ошибка!', 'error');
+        }
+        
+        updateSessionStats();
+        updateLevel();
+        elements.nextBtn.style.display = 'inline-flex';
+    }
+
+    function handleWrongAnswer() {
+        state.sessionStats.wrong++;
+        state.sessionStats.streak = 0;
+        state.score.wrong++;
+        state.score.totalQuestions++;
+        saveStats();
+        addToMistakes(state.currentQuestion);
+        updateSessionStats();
+        elements.nextBtn.style.display = 'inline-flex';
+        elements.hintBtn.disabled = true;
+        
+        if (state.currentMode === 'type') {
+            elements.typeInput.disabled = true;
+            elements.checkBtn.style.display = 'none';
+            elements.typeInput.classList.add('wrong');
+            elements.typeFeedback.innerText = '⏰ Время вышло!';
+            elements.typeFeedback.className = 'type-feedback wrong';
+            var correctAnswer = conjugatePhrasalVerb(state.currentQuestion.en, state.currentQuestion.form);
+            elements.typeCorrectAnswer.innerText = 'Правильный ответ: ' + correctAnswer;
+            elements.typeCorrectAnswer.classList.add('show');
+        } else {
+            var allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(function(b) {
+                b.disabled = true;
+            });
+        }
+    }
+
+    function skipQuestion() {
+        handleWrongAnswer();
+        playSound('wrong');
+        showToast('⏭️ Вопрос пропущен', 'error');
+    }
+
+    function showHint() {
+        if (!state.currentQuestion) return;
+        if (state.hintShown) return;
+        if (elements.hintBtn.disabled) return;
+        
+        state.hintShown = true;
+        elements.hintBtn.disabled = true;
+        
+        var correctAnswer;
+        if (state.currentMode === 'fill' || state.currentMode === 'type') {
+            correctAnswer = conjugatePhrasalVerb(state.currentQuestion.en, state.currentQuestion.form);
+        } else if (state.currentMode === 'eng-rus') {
+            correctAnswer = state.currentQuestion.ru;
+        } else if (state.currentMode === 'rus-eng') {
+            correctAnswer = state.currentQuestion.en;
+        } else {
+            return;
+        }
+        
+        if (!correctAnswer || correctAnswer.length === 0) return;
+        
+        var hint = correctAnswer.charAt(0) + '...';
+        elements.hintText.innerText = '💡 Подсказка: ' + hint;
+        elements.hintText.classList.add('show');
+        
+        state.timeLeft = Math.max(5, state.timeLeft - 10);
+        updateTimerDisplay();
+        
+        playSound('hint');
+        showToast('💡 Подсказка показана (-10 сек)', 'warning');
+    }
+
+    function playAudio() {
+        if (!state.currentQuestion) return;
+        
+        var text = state.currentMode === 'eng-rus' ? state.currentQuestion.en : state.currentQuestion.ex;
+        
+        if ('speechSynthesis' in window) {
+            var utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.9;
+            speechSynthesis.speak(utterance);
+        } else {
+            showToast('🔊 Озвучка не поддерживается', 'error');
+        }
+    }
+
+    function playSound(type) {
+        if (!settings.soundEnabled) return;
+        
+        // Simple beep using Web Audio API
+        try {
+            var audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            var oscillator = audioCtx.createOscillator();
+            var gainNode = audioCtx.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            if (type === 'correct') {
+                oscillator.frequency.value = 800;
+                gainNode.gain.value = 0.1;
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.1);
+            } else if (type === 'wrong') {
+                oscillator.frequency.value = 300;
+                gainNode.gain.value = 0.1;
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.2);
+            } else if (type === 'celebrate') {
+                oscillator.frequency.value = 600;
+                gainNode.gain.value = 0.1;
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'hint') {
+                oscillator.frequency.value = 500;
+                gainNode.gain.value = 0.05;
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.1);
+            }
+        } catch(e) {
+            console.log('Sound error:', e);
+        }
+    }
+
+    function updateSessionStats() {
+        elements.sessionCorrect.innerText = state.sessionStats.correct;
+        elements.sessionWrong.innerText = state.sessionStats.wrong;
+        elements.sessionStreak.innerText = state.sessionStats.streak;
+    }
+
+    function updateProgress() {
+        var pct = (state.questionIndex / Math.min(settings.questionsPerSession, state.shuffledDB.length)) * 100;
+        elements.progressBar.style.width = pct + '%';
+        state.questionIndex++;
+    }
+
+    function updateLevel() {
+        var total = state.score.correct + state.score.wrong;
+        if (total > 0) {
+            var accuracy = (state.score.correct / total) * 100;
+            if (accuracy >= 90) state.level = 5;
+            else if (accuracy >= 75) state.level = 4;
+            else if (accuracy >= 60) state.level = 3;
+            else if (accuracy >= 40) state.level = 2;
+            else state.level = 1;
+            
+            var levelNames = ['Новичок', 'Любитель', 'Продвинутый', 'Эксперт', 'Мастер'];
+            elements.levelBadge.innerText = 'Уровень ' + state.level + ': ' + levelNames[state.level - 1];
+        }
+    }
+
+    function handleKeyboard(e) {
+        if (!document.getElementById('game').classList.contains('active')) return;
+        
+        if (elements.nextBtn.style.display !== 'none') {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                nextQuestion();
+            }
+        } else if (state.currentMode !== 'type') {
+            var buttons = document.querySelectorAll('.option-btn:not(:disabled)');
+            if (e.key >= '1' && e.key <= '4' && buttons[e.key - 1]) {
+                buttons[e.key - 1].click();
+            }
+            if (e.key === 'h' || e.key === 'H') showHint();
+            if (e.key === 'a' || e.key === 'A') playAudio();
+        }
+    }
+
+    function renderDictionary(list) {
+        elements.dictList.innerHTML = '';
+        list.forEach(function(item) {
+            var li = document.createElement('li');
+            li.className = 'dict-item';
+            li.innerHTML = '<strong>' + item.en + '</strong>' +
+                '<span>' + item.ru + '</span>' +
+                '<div class="dict-example">"' + item.ex + '"</div>' +
+                '<div class="dict-translation">' + item.trans + '</div>';
+            elements.dictList.appendChild(li);
+        });
+    }
+
+    function createFilterButtons() {
+        var letters = ['all', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 
+                       'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z'];
+        
+        letters.forEach(function(letter) {
+            var btn = document.createElement('button');
+            btn.className = 'filter-btn' + (letter === 'all' ? ' active' : '');
+            btn.innerText = letter === 'all' ? 'Все' : letter.toUpperCase();
+            btn.addEventListener('click', function() {
+                filterByLetter(letter);
+            });
+            elements.filterButtons.appendChild(btn);
+        });
+    }
+
+    function filterByLetter(letter) {
+        var filterBtns = document.querySelectorAll('.filter-btn');
+        filterBtns.forEach(function(btn) { btn.classList.remove('active'); });
+        event.target.classList.add('active');
+        
+        if (letter === 'all') {
+            renderDictionary(database);
+        } else {
+            var filtered = database.filter(function(item) {
+                return item.en.toLowerCase().startsWith(letter);
+            });
+            renderDictionary(filtered);
+        }
+    }
+
+    function filterDictionary() {
+        var query = elements.searchInput.value.toLowerCase();
+        var filtered = database.filter(function(item) {
+            return item.en.toLowerCase().includes(query) || item.ru.toLowerCase().includes(query);
+        });
+        renderDictionary(filtered);
+    }
+
+    function loadStats() {
+        try {
+            var saved = localStorage.getItem('phrasal_verbs_stats_v2');
+            if (saved) {
+                state.score = JSON.parse(saved);
+            }
+            var lastMode = localStorage.getItem('phrasal_verbs_last_mode');
+            if (lastMode) {
+                state.currentMode = lastMode;
+                var activeBtn = document.querySelector('.mode-btn[data-mode="' + lastMode + '"]');
+                if (activeBtn) {
+                    elements.modeBtns.forEach(function(btn) { btn.classList.remove('active'); });
+                    activeBtn.classList.add('active');
+                }
+            }
+        } catch(e) {
+            console.log('Stats load error:', e);
+        }
+    }
+
+    function saveStats() {
+        try {
+            localStorage.setItem('phrasal_verbs_stats_v2', JSON.stringify(state.score));
+        } catch(e) {
+            console.log('Stats save error:', e);
+        }
+    }
+
+    function loadMistakes() {
+        try {
+            var saved = localStorage.getItem('phrasal_verbs_mistakes');
+            if (saved) {
+                state.mistakes = JSON.parse(saved);
+            }
+        } catch(e) {
+            console.log('Mistakes load error:', e);
+        }
+    }
+
+    function saveMistakes() {
+        try {
+            localStorage.setItem('phrasal_verbs_mistakes', JSON.stringify(state.mistakes));
+        } catch(e) {
+            console.log('Mistakes save error:', e);
+        }
+    }
+
+    function addToMistakes(question) {
+        var exists = state.mistakes.find(function(m) { return m.en === question.en; });
+        if (!exists) {
+            state.mistakes.push(question);
+            saveMistakes();
+        }
+    }
+
+    function updateStatsUI() {
+        elements.totalCorrect.innerText = state.score.correct;
+        elements.totalWrong.innerText = state.score.wrong;
+        elements.totalQuestions.innerText = state.score.totalQuestions;
+        elements.bestStreak.innerText = state.score.bestStreak;
+        
+        var total = state.score.correct + state.score.wrong;
+        var accuracy = total > 0 ? Math.round((state.score.correct / total) * 100) : 0;
+        
+        elements.accuracyPercent.innerText = accuracy + '%';
+        elements.accuracyBar.style.width = accuracy + '%';
+    }
+
+    function resetStats() {
+        if (confirm('Сбросить всю статистику и ошибки?')) {
+            state.score = { correct: 0, wrong: 0, bestStreak: 0, totalQuestions: 0 };
+            state.mistakes = [];
+            state.level = 1;
+            saveStats();
+            saveMistakes();
+            updateStatsUI();
+            updateLevel();
+            showToast('🗑️ Статистика сброшена', 'success');
+        }
+    }
+
+    function renderReviewList() {
+        elements.reviewList.innerHTML = '';
+        
+        if (state.mistakes.length === 0) {
+            elements.reviewList.innerHTML = '<div class="welcome-screen"><h2>🎉 Отлично!</h2><p>У вас нет ошибок для повторения! Продолжайте в том же духе!</p></div>';
+            elements.reviewBtn.style.display = 'none';
+            return;
+        }
+        
+        elements.reviewBtn.style.display = 'inline-flex';
+        
+        state.mistakes.slice(0, 10).forEach(function(item) {
+            var card = document.createElement('div');
+            card.className = 'review-card wrong';
+            card.innerHTML = '<strong style="color: var(--primary);">' + item.en + '</strong>' +
+                '<span style="color: var(--text);">' + item.ru + '</span>' +
+                '<div class="dict-example">"' + item.ex + '"</div>' +
+                '<div class="dict-translation">' + item.trans + '</div>';
+            elements.reviewList.appendChild(card);
+        });
+        
+        if (state.mistakes.length > 10) {
+            var more = document.createElement('p');
+            more.style.color = 'var(--text-light)';
+            more.style.marginTop = '10px';
+            more.style.textAlign = 'center';
+            more.innerText = '... и ещё ' + (state.mistakes.length - 10) + ' глаголов';
+            elements.reviewList.appendChild(more);
+        }
+    }
+
+    function startReview() {
+        if (state.mistakes.length === 0) return;
+        
+        state.shuffledDB = [...state.mistakes];
+        shuffleArray(state.shuffledDB);
+        state.questionIndex = 0;
+        state.sessionStats = { correct: 0, wrong: 0, streak: 0 };
+        updateSessionStats();
+        
+        showSection('game');
+        showToast('🎯 Начато повторение ошибок!', 'success');
+    }
+
+    function showToast(message, type) {
+        elements.toast.innerText = message;
+        elements.toast.className = 'toast ' + type + ' show';
+        
+        setTimeout(function() {
+            elements.toast.classList.remove('show');
+        }, 2500);
+    }
+
+    function createConfetti() {
+        var colors = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4'];
+        
+        for (var i = 0; i < 60; i++) {
+            var confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            confetti.style.animationDelay = Math.random() * 0.5 + 's';
+            confetti.style.transform = 'rotate(' + Math.random() * 360 + 'deg)';
+            document.body.appendChild(confetti);
+            
+            setTimeout(function(c) {
+                return function() { c.remove(); };
+            }(confetti), 4000);
+        }
+    }
+
+    // Start app
+    init();
+})();
+</script>
+
+</body>
+</html>
+
